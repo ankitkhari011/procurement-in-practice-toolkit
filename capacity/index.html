@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier Capacity Assurance &amp; Ramp-Up Kit</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#12233a;font:17px/1.5 system-ui,sans-serif}
+  main{max-width:970px;margin:auto;padding:3rem 1.25rem}.brand{letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:700;color:#795d2b}
+  h1{font-family:Georgia,serif;font-size:clamp(34px,6vw,57px);line-height:1.04;margin:.5em 0}
+  form,section{background:white;border:1px solid #e4dccf;padding:1.3rem;margin:1.3rem 0;border-radius:12px}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+  label{display:flex;flex-direction:column;justify-content:space-between;font-weight:600;gap:.4rem}
+  input,textarea,button{font:inherit}input:not([type=checkbox]),textarea{padding:.5rem;border:1px solid #aeb8c2;border-radius:5px;width:100%;color:#12233a}
+  .checkbox{flex-direction:row;align-items:center;padding:.5rem 0}input[type=checkbox]{width:1.2rem;height:1.2rem;flex-shrink:0}
+  button{border:0;background:#142b45;color:white;padding:.65rem 1rem;margin:1rem .5rem 0 0;border-radius:5px;cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a57937;outline-offset:3px}
+  #result{border-left:4px solid #ae8039}#result h2{margin:0}
+</style>
+<main><p class="brand">Procurement Decoded by Ankit</p>
+<h1>Supplier Capacity Assurance &amp; Ramp-Up Kit</h1><p>Estimate effective allocated capacity and compare it with weekly demand.</p>
+<form id="form"><p>Fictional example prefilled. Replace the values with your own inputs.</p><div class="fields"><label class="number">Rated weekly capacity (units)<input id="f0" type="number" step="any" min="0" required value="1000"></label>
+<label class="number">First-pass yield (%)<input id="f1" type="number" step="any" min="0" max="100" required value="90"></label>
+<label class="number">Buyer allocation (%)<input id="f2" type="number" step="any" min="0" max="100" required value="50"></label>
+<label class="number">Weekly demand (units)<input id="f3" type="number" step="any" min="0" required value="600"></label>
+<label class="checkbox">Line qualified for this item<input id="f4" type="checkbox" checked></label></div>
+<button type="submit">Calculate</button><button type="reset">Reset example</button></form>
+<section id="result" aria-live="polite"><h2 id="decision"></h2><p id="detail"></p></section>
+<h2>Next action</h2><p>Confirm the product family, line, period and buyer allocation in writing. Review yield and operating hours at each ramp-up gate.</p>
+
+</main>
+<script type="module">
+const fmt = number => new Intl.NumberFormat('en-GB', {maximumFractionDigits: 2}).format(number);
+const calculate = (rated, yieldRate, allocation, demand, qualified) => {
+    const output = rated * yieldRate / 100 * allocation / 100;
+    const usable = qualified ? output : 0;
+    return [!qualified ? 'Qualification pending' : usable < demand ? 'Capacity gap' : 'Modeled demand covered', 'Modeled allocated output: ' + fmt(output) + '. Qualified output: ' + fmt(usable) + '. Shortfall: ' + fmt(Math.max(0, demand - usable)) + ' units per week.'];
+  };
+const form = document.getElementById('form');
+const fields = [...form.querySelectorAll('input')];
+const decision = document.getElementById('decision');
+const detail = document.getElementById('detail');
+function run(){
+  if (!form.checkValidity()) return;
+  const values = fields.map(field => field.type === 'checkbox' ? field.checked : field.type === 'number' ? field.valueAsNumber : field.value.trim());
+  if (values.some(value => value === '' || (typeof value === 'number' && !Number.isFinite(value)))) {
+    decision.textContent = 'Check inputs'; detail.textContent = 'Complete all required fields.'; return;
+  }
+  [decision.textContent, detail.textContent] = calculate(...values);
+}
+form.addEventListener('submit', event => { event.preventDefault(); run(); });
+form.addEventListener('reset', () => setTimeout(run, 0));
+
+run();
+</script></html>

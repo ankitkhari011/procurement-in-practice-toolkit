@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purchasing Exception Triage &amp; GR/IR Kit</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#12233a;font:17px/1.5 system-ui,sans-serif}
+  main{max-width:970px;margin:auto;padding:3rem 1.25rem}.brand{letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:700;color:#795d2b}
+  h1{font-family:Georgia,serif;font-size:clamp(34px,6vw,57px);line-height:1.04;margin:.5em 0}
+  form,section{background:white;border:1px solid #e4dccf;padding:1.3rem;margin:1.3rem 0;border-radius:12px}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+  label{display:flex;flex-direction:column;justify-content:space-between;font-weight:600;gap:.4rem}
+  input,textarea,button{font:inherit}input:not([type=checkbox]),textarea{padding:.5rem;border:1px solid #aeb8c2;border-radius:5px;width:100%;color:#12233a}
+  .checkbox{flex-direction:row;align-items:center;padding:.5rem 0}input[type=checkbox]{width:1.2rem;height:1.2rem;flex-shrink:0}
+  button{border:0;background:#142b45;color:white;padding:.65rem 1rem;margin:1rem .5rem 0 0;border-radius:5px;cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a57937;outline-offset:3px}
+  #result{border-left:4px solid #ae8039}#result h2{margin:0}
+</style>
+<main><p class="brand">Procurement Decoded by Ankit</p>
+<h1>Purchasing Exception Triage &amp; GR/IR Kit</h1><p>Route sourcing, receiving and invoice exceptions to the correct team.</p>
+<form id="form"><p>Fictional example prefilled. Replace the values with your own inputs.</p><div class="fields"><label class="checkbox">Source assigned<input id="f0" type="checkbox" checked></label>
+<label class="checkbox">Delivery independently confirmed<input id="f1" type="checkbox" checked></label>
+<label class="number">Net posted receipt quantity<input id="f2" type="number" step="any" min="0" required value="80"></label>
+<label class="number">Net invoice quantity<input id="f3" type="number" step="any" min="0" required value="60"></label></div>
+<button type="submit">Calculate</button><button type="reset">Reset example</button></form>
+<section id="result" aria-live="polite"><h2 id="decision"></h2><p id="detail"></p></section>
+<h2>Next action</h2><p>Use a PO item as the unit of work. Record a named owner, supporting document references and a dated next action. This quantity screen does not determine the GR/IR ledger balance.</p>
+
+</main>
+<script type="module">
+const fmt = number => new Intl.NumberFormat('en-GB', {maximumFractionDigits: 2}).format(number);
+const calculate = (source, delivered, received, invoiced) => {
+    if (!source) return ['Purchasing', 'Verify the source and routing for the requisition or PO.'];
+    if (delivered && !received) return ['Receiving', 'Confirm the delivery and check for a missing goods receipt.'];
+    if (received > invoiced) return ['Accounts payable', 'Received quantity exceeds invoices by ' + fmt(received - invoiced) + '. Verify invoice status and reconcile the accounting value separately.'];
+    if (invoiced > received) return ['Receiving and accounts payable', 'Invoice quantity exceeds receipts by ' + fmt(invoiced - received) + '. Check posting dates, reversals and actual delivery.'];
+    return ['Review clear for this quantity screen', 'Record the supporting documents. Reconcile value, currency and period in the accounting system.'];
+  };
+const form = document.getElementById('form');
+const fields = [...form.querySelectorAll('input')];
+const decision = document.getElementById('decision');
+const detail = document.getElementById('detail');
+function run(){
+  if (!form.checkValidity()) return;
+  const values = fields.map(field => field.type === 'checkbox' ? field.checked : field.type === 'number' ? field.valueAsNumber : field.value.trim());
+  if (values.some(value => value === '' || (typeof value === 'number' && !Number.isFinite(value)))) {
+    decision.textContent = 'Check inputs'; detail.textContent = 'Complete all required fields.'; return;
+  }
+  [decision.textContent, detail.textContent] = calculate(...values);
+}
+form.addEventListener('submit', event => { event.preventDefault(); run(); });
+form.addEventListener('reset', () => setTimeout(run, 0));
+
+run();
+</script></html>
